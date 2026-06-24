@@ -1,34 +1,49 @@
+/// Thrown when [add] encounters one or more negative numbers.
+///
+/// All offending values are reported via [negatives] and surfaced in the
+/// exception message so callers can see every invalid input at once.
+class NegativeNumberException implements Exception {
+  NegativeNumberException(this.negatives);
+
+  final List<int> negatives;
+
+  @override
+  String toString() =>
+      'negative numbers not allowed ${negatives.join(', ')}';
+}
+
+/// Returns the sum of the numbers contained in [input].
+///
+/// Supported formats:
+/// - An empty string returns `0`.
+/// - Numbers separated by commas or newlines: `'1\n2,3'` -> `6`.
+/// - A custom single-character delimiter declared on the first line:
+///   `'//;\n1;2'` -> `3`.
+///
+/// Throws a [NegativeNumberException] listing every negative value found.
 int add(String input) {
   if (input.isEmpty) return 0;
 
-  String delimiter = ',';
-  String numbers = input;
+  var delimiter = ',';
+  var body = input;
 
-  // Check for custom delimiter
   if (input.startsWith('//')) {
-    var parts = input.split('\n');
-    delimiter = parts[0].substring(2);
-    numbers = parts.sublist(1).join('\n');
+    final parts = input.split('\n');
+    delimiter = parts.first.substring(2);
+    body = parts.skip(1).join('\n');
   }
 
-  numbers = numbers.replaceAll('\n', delimiter);
-  var splitNumbers = numbers.split(delimiter);
+  final tokens = body
+      .replaceAll('\n', delimiter)
+      .split(delimiter)
+      .where((token) => token.trim().isNotEmpty)
+      .map(int.parse)
+      .toList();
 
-  List<int> parsed = [];
-  List<int> negatives = [];
-
-  for (var num in splitNumbers) {
-    if (num.trim().isEmpty) continue;
-    int value = int.parse(num);
-    if (value < 0) {
-      negatives.add(value);
-    }
-    parsed.add(value);
-  }
-
+  final negatives = tokens.where((value) => value < 0).toList();
   if (negatives.isNotEmpty) {
-    throw Exception('negative numbers not allowed ${negatives.join(", ")}');
+    throw NegativeNumberException(negatives);
   }
 
-  return parsed.fold(0, (a, b) => a + b);
+  return tokens.fold(0, (sum, value) => sum + value);
 }

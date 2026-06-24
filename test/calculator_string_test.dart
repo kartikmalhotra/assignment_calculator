@@ -31,9 +31,9 @@ void main() {
       expect(
         () => add('1,-3,-7'),
         throwsA(
-          predicate(
-            (e) => e.toString().contains('-3') && e.toString().contains('-7'),
-          ),
+          isA<NegativeNumberException>()
+              .having((e) => e.toString(), 'message', contains('-3'))
+              .having((e) => e.toString(), 'message', contains('-7')),
         ),
       );
     });
